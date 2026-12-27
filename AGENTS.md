@@ -1,6 +1,6 @@
 # AGENTS.md — Scout
 
-Read this file, `HANDOFF.md` and `DECISIONS.md` first. Then check `git status` and recent commits (the folder is not a git repo yet, so say so). Tell the user where the project is before you change anything.
+Read this file, `HANDOFF.md` and `DECISIONS.md` first. Then check `git status` and recent commits. Tell the user where the project is before you change anything.
 
 ## Concept
 
@@ -58,6 +58,7 @@ npm run build
 - Minor rule: an under-18 user can only message, comment and tag **approved connections** (both follow each other). This applies even if a stored setting says "everyone".
 - Messaging gate (`checkMessaging`): no self-message; a block in either direction ends the thread; minor rule; then the recipient's setting (everyone / connections / nobody) and message requests.
 - Explore people search shows adults only. Emails never appear in lists or cards.
+- Minors' content reaches only approved connections. The feed, stories rail and Explore clips hide under-18 posts, stories and clips from everyone except the author and mutual follows. Clip likes, saves, comments and shares use the same check (`listFeed`, `listStories` in `lib/social.ts`; `listShorts`, `visibleShort` in `lib/shorts.ts`). Missing age counts as a minor.
 - Blocks end conversations and hide contact. Reports are stored for human review and never auto-punish. Do not add automatic bans without the owner's approval.
 - Never put passwords, API keys, tokens or real user data in docs, tests or commits. Test accounts use `@example.com` and a fake password.
 - When a rule is unclear, pick the stricter reading.
