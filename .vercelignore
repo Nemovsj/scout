@@ -1,0 +1,11 @@
+.next
+node_modules
+data/*.db
+data/*.db-shm
+data/*.db-wal
+tests
+test-results
+playwright.config.ts
+tsconfig.tsbuildinfo
+.env*.local
+supabase

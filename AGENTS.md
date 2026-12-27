@@ -1,0 +1,78 @@
+# AGENTS.md — Scout
+
+Read this file, `HANDOFF.md` and `DECISIONS.md` first. Then check `git status` and recent commits (the folder is not a git repo yet, so say so). Tell the user where the project is before you change anything.
+
+## Concept
+
+- **Scout** is a professional network for athletes, coaches, trainers and recruiters.
+- **Problem:** athletes have no safe place to show film, stats and progress to coaches and recruiters. Coaches and trainers have no simple way to find them.
+- **Users:** four roles — player, coach, trainer ("Personal trainer"), recruiter. Users are often 13–17, so child safety is a core feature.
+- **Main features:**
+  - Sign up, log in, onboarding (age, school, sport, role).
+  - Profile: bio, sports, links, stats, highlights, pinned posts, photo, layout order, public URL `/profile/[id]`, handle.
+  - Home feed: posts with text, photo or video; likes, comments, tags; stories (24h style rail).
+  - Explore: people search and filters (role, sport, name); short clips viewer with likes, saves, comments, share.
+  - Messages: list, full-screen thread, new message, mute, requests.
+  - Safety: blocks, reports, minor-messaging and interaction gates, settings for who can message/comment/tag, delete account.
+- `/` is the marketing landing page. `/app/*` is an old prototype with mock data. It is not part of the real app.
+
+## Tech stack
+
+- Next.js 15 App Router, React 19, TypeScript, Tailwind CSS 3, Framer Motion, Radix UI, lucide icons.
+- SQLite with `better-sqlite3`, auto-migrated in `lib/db.ts`. Local file: `data/scout.db` (set `SCOUT_DB_PATH` to change it). On Vercel it uses `/tmp/scout.db`.
+- No external service or keys are needed. `.env.example` is only a template.
+- Playwright for mobile tests and layout audit.
+- Deployed on Vercel as `nemovsj-2883/scout`: https://scout-virid-nine.vercel.app
+
+## How to run and test
+
+```bash
+npm install          # postinstall patches next/font for the Vercel build
+npm run dev          # http://localhost:3000
+npm run typecheck
+npm run build
+```
+
+- Seed test users and data (needs the dev server): `node tests/e2e/setup-users.mjs`
+- Mobile e2e tests: `npx playwright test --project=chrome-390` (or `webkit-390`).
+- Layout audit, 19 screens: `node tests/e2e/audit.mjs after chromium` (or `before`; set `VP_FILTER=390p,768p` to pick viewports).
+- Reports go to `tests/reports/`, screenshots to `tests/screenshots/<label>/<browser>/`.
+- Deploy: `vercel deploy --prod --yes` (CLI at `~/.npm-global/bin/vercel`, account `nemovsj-2883`).
+- `scripts/seed-shorts.mjs` seeds Explore clips. `supabase/` is old and unused.
+- Do not commit `data/*.db*`, `.env*.local`, `.vercel`, `tests/.auth/` or `test-results/`.
+
+## Design rules
+
+- Palette: cream background `#f5f1e8`, white panels `#ffffff`, near-black text `#141414`, greys `#6f6d68`, `#8b8882`, hairlines `#e4e1da` / `#cfcbc2`. Accent is white in `tailwind.config.ts`; product colours live as `--scout-*` and `--pn-*` CSS variables in `app/globals.css`.
+- Monochrome only. Do not add new brand colours. Red `#b42318` is for errors and danger only.
+- Keep the existing classes (`app-card`, `app-btn-quiet`, `app-ink`, `app-faint`, `app-rule`, `app-sticky-actions`) and components.
+- Fonts: Instrument Serif fallback for display (Apoc Revelations is licensed and not bundled), Helvetica for UI/body, Geist via `next/font`.
+- Desktop layout must stay unchanged. Mobile rules are in the unlayered block at the end of `app/globals.css` and apply below `lg` (1024px).
+- Phone rules: bottom bar below 768px (Home, Explore, New post, Messages, Profile); no sideways scroll; full-screen dialogs, forms and clip viewer; tap targets ≥ 44px; inputs ≥ 16px; respect notches and the home indicator; use dynamic viewport height; the keyboard must not cover the message box or save button.
+- Copy is plain English. No hype.
+
+## Safety rules (child safety comes first)
+
+- All rules are enforced on the server in `lib/safety.ts`, `lib/age.ts` and route handlers. The UI only reflects the decision.
+- Age 13–100. Missing or unreadable age counts as a minor. Adults are 18+.
+- Minor rule: an under-18 user can only message, comment and tag **approved connections** (both follow each other). This applies even if a stored setting says "everyone".
+- Messaging gate (`checkMessaging`): no self-message; a block in either direction ends the thread; minor rule; then the recipient's setting (everyone / connections / nobody) and message requests.
+- Explore people search shows adults only. Emails never appear in lists or cards.
+- Blocks end conversations and hide contact. Reports are stored for human review and never auto-punish. Do not add automatic bans without the owner's approval.
+- Never put passwords, API keys, tokens or real user data in docs, tests or commits. Test accounts use `@example.com` and a fake password.
+- When a rule is unclear, pick the stricter reading.
+
+## How the owner likes to work
+
+- Short, simple English. Short sentences. Active voice.
+- Make the smallest change that meets the goal. Do not change code outside the request.
+- State clearly what was tested, what failed, and what is unverified. Do not claim behaviour you did not see.
+- Ask before deploying, deleting data or changing production.
+- Keep notes short enough to read in a few minutes.
+
+## Session rules
+
+- **Start of session:** read `AGENTS.md`, `HANDOFF.md` and `DECISIONS.md`. Check `git status` and recent commits. Tell the owner where we are before changing anything.
+- **End of session or on "hand off":** update `HANDOFF.md` and `DECISIONS.md` with what changed, what was tested and what is next.
+- If the notes and the code disagree, trust the code and fix the notes.
+- Never put passwords, API keys or real user data in these files.
