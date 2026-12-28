@@ -66,8 +66,17 @@ npm run build
 - Explore people search shows adults only. Emails never appear in lists or cards.
 - Minors' content reaches only approved connections. The feed, stories rail and Explore clips hide under-18 posts, stories and clips from everyone except the author and mutual follows. Clip likes, saves, comments and shares use the same check (`listFeed`, `listStories` in `lib/social.ts`; `listShorts`, `visibleShort` in `lib/shorts.ts`). Missing age counts as a minor.
 - Blocks end conversations and hide contact. Reports are stored for human review and never auto-punish. Do not add automatic bans without the owner's approval.
-- Never put passwords, API keys, tokens or real user data in docs, tests or commits. Test accounts use `@example.com` and a fake password.
-- Service worker rule: never cache API responses, page HTML or anything behind a login. Only the static offline page, icons and content-hashed `/_next/static/` files may be cached, so a shared device never keeps the last user's pages and a deploy is never hidden by stale data. Bump `VERSION` in `public/sw.js` when the precache list changes.
+- Never put passwords, API keys, tokens or real user data in docs, tests or commits. Test accounts use `@example.com` and a fake password. Team demo accounts use fake `@scout.test` emails.
+- Team messaging rules (all enforced on the server in `lib/teams.ts`; the UI only reflects them):
+  - No direct messages in teams. Team messages only have `chat` (all active members) and `announcements` (everyone reads, only coaches post). There are no DM endpoints under `/api/teams/*`.
+  - Every table is scoped to the caller's team membership. Outsiders and members of other teams get 403/404. Waiting or removed members can't read or write team content, and a waiting member only sees their approval status.
+  - Joining with an invite code always creates a pending request. Coaches approve each person and pick their role. Only the head coach can approve or change a head coach, or remove another coach. A team always keeps one head coach. Users can't change or remove themselves.
+  - An athlete is active only when a coach has approved them **and** an approved `parent` member of the same team, whose account email matches the athlete's `parent_email`, has approved them. Revoking the parent approval or removing the parent cuts off the athlete's access at once.
+  - Athletes can post in team chat only 8am–8pm in the IANA time zone saved at join (not a time zone sent with the message). Athletes never post announcements. Coaches and parents have no posting window.
+  - Block (per team, symmetric) hides messages both ways and stops alerts between the pair. Mute (per team) stops alerts caused by that person only. Coaches still see all messages; a coach removal replaces the message body with a removed marker.
+  - Reports go to `team_reports` and are only visible to admins (`SCOUT_ADMIN_EMAILS`) at `/api/admin/team-reports` and `/admin/team-reports`. Non-admins get 403 (API) or 404 (page). Reports never auto-remove content or punish anyone.
+  - Notifications go to active members only and never to the person who made the change. Push is best effort: failure never blocks saving an event or announcement.
+- Service worker rule: never cache API responses, page HTML or anything behind a login. Only the static offline page, icons and content-hashed `/_next/static/` files may be cached, so a shared device never keeps the last user's pages and a deploy is never hidden by stale data. Bump `VERSION` in `public/sw.js` when the precache list or worker logic changes. The worker also handles `push` (shows a notification from the JSON payload) and `notificationclick` (focuses or opens the team URL); it never stores notification content in the cache.
 - When a rule is unclear, pick the stricter reading.
 
 ## How the owner likes to work
