@@ -1832,8 +1832,8 @@ test.describe("team messaging permissions", () => {
     browser,
   }) => {
     const { coach, teamId, teamName, code } = await makeTeam();
-    const waiting = await newUser("phoneparent", "Phone Parent");
-    await joinRequest(teamId, waiting, code, "parent");
+    const phoneParent = await newUser("phoneparent", "Phone Parent");
+    await joinRequest(teamId, phoneParent, code, "parent");
 
     const coachBrowser = await browser.newContext({
       storageState: await coach.ctx.storageState(),
@@ -1889,7 +1889,10 @@ test.describe("team messaging permissions", () => {
     expect(pageErrors).toEqual([]);
     await coachBrowser.close();
 
-    // The waiting parent only sees the approval status, never the chat.
+    // A different parent who is still waiting only sees the approval status,
+    // never the chat.
+    const waiting = await newUser("waitingparent", "Waiting Wren");
+    await joinRequest(teamId, waiting, code, "parent");
     const waitingBrowser = await browser.newContext({
       storageState: await waiting.ctx.storageState(),
       viewport: { width: 390, height: 844 },
