@@ -13,6 +13,7 @@ Read this file, `HANDOFF.md` and `DECISIONS.md` first. Then check `git status` a
   - Home feed: posts with text, photo or video; likes, comments, tags; stories (24h style rail).
   - Explore: people search and filters (role, sport, name); short clips viewer with likes, saves, comments, share.
   - Messages: list, full-screen thread, new message, mute, requests.
+  - Teams (test version, `/teams`, fake data only): team group chat, coaches-only announcements, shared calendar (practice/game/meeting), in-app + web push alerts, invites, coach/parent approvals, block/mute, reports to an admin queue (`/admin/team-reports`). Team messaging has **no direct messages**. The older personal Messages feature still exists.
   - Safety: blocks, reports, minor-messaging and interaction gates, settings for who can message/comment/tag, delete account.
 - `/` is the marketing landing page. `/app/*` is an old prototype with mock data. It is not part of the real app.
 
@@ -20,7 +21,7 @@ Read this file, `HANDOFF.md` and `DECISIONS.md` first. Then check `git status` a
 
 - Next.js 15 App Router, React 19, TypeScript, Tailwind CSS 3, Framer Motion, Radix UI, lucide icons.
 - SQLite with `better-sqlite3`, auto-migrated in `lib/db.ts`. Local file: `data/scout.db` (set `SCOUT_DB_PATH` to change it). On Vercel it uses `/tmp/scout.db`.
-- No external service or keys are needed. `.env.example` is only a template.
+- The base app needs no external service or keys. `.env.example` is the template; local secrets go in `.env.local` (git-ignored). Team messaging uses: `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` (web push; without keys only in-app alerts work) and `SCOUT_ADMIN_EMAILS` (comma-separated admin emails; dev fallback when unset is `admin@scout.test`, production has no admin fallback).
 - Playwright for mobile tests and layout audit.
 - Deployed on Vercel as `nemovsj-2883/scout`: https://scout-virid-nine.vercel.app
 - GitHub: https://github.com/Nemovsj/scout (public, branch `main`). Every commit is pushed by the post-commit hook.
