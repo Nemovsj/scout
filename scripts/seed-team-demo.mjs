@@ -1,3 +1,6 @@
+import fs from "node:fs";
+import path from "node:path";
+import Database from "better-sqlite3";
 import { request } from "@playwright/test";
 
 /**
@@ -254,6 +257,27 @@ async function main() {
           { approve: true },
           200,
         );
+      }
+    }
+
+    // There is no API for changing an athlete's saved time zone, so point the
+    // demo athletes straight at a zone where posting is open right now. This
+    // only touches the local SQLite file when the script runs against localhost.
+    if (/^https?:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/.test(BASE)) {
+      const dbPath = process.env.SCOUT_DB_PATH ?? path.join(process.cwd(), "data", "scout.db");
+      if (fs.existsSync(dbPath)) {
+        const db = new Database(dbPath);
+        try {
+          const update = db.prepare(
+            "update team_members set time_zone = ? where team_id = ? and user_id = ? and role = 'athlete'",
+          );
+          for (const entry of PLAN) {
+            if (entry.teamRole !== "athlete") continue;
+            update.run(athleteZone, teamId, users[entry.key].id);
+          }
+        } finally {
+          db.close();
+        }
       }
     }
 
