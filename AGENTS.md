@@ -20,10 +20,10 @@ Read this file, `HANDOFF.md` and `DECISIONS.md` first. Then check `git status` a
 ## Tech stack
 
 - Next.js 15 App Router, React 19, TypeScript, Tailwind CSS 3, Framer Motion, Radix UI, lucide icons.
-- SQLite with `better-sqlite3`, auto-migrated in `lib/db.ts`. Local file: `data/scout.db` (set `SCOUT_DB_PATH` to change it). On Vercel it uses `/tmp/scout.db`.
+- SQLite with `better-sqlite3`, auto-migrated in `lib/db.ts`. Local file: `data/scout.db` (set `SCOUT_DB_PATH` to change it). On Vercel it uses `/tmp/scout.db`, which is **separate per serverless function** — so login/sessions, users, teams and push subscriptions do not carry between API routes and pages. Login is broken on Vercel until a hosted database replaces it.
 - The base app needs no external service or keys. `.env.example` is the template; local secrets go in `.env.local` (git-ignored). Team messaging uses: `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` (web push; without keys only in-app alerts work) and `SCOUT_ADMIN_EMAILS` (comma-separated admin emails; dev fallback when unset is `admin@scout.test`, production has no admin fallback).
 - Playwright for mobile tests and layout audit.
-- Deployed on Vercel as `nemovsj-2883/scout`: https://scout-virid-nine.vercel.app
+- Deployed on Vercel as `nemovsj-2883/scout`: https://officialscout.vercel.app (auto-deployed from GitHub on push; the old `scout-virid-nine.vercel.app` alias is gone/404). No env vars are set on Vercel. **Login doesn't work there** because of the per-function `/tmp` SQLite above — use local dev for testing.
 - GitHub: https://github.com/Nemovsj/scout (public, branch `main`). Every commit is pushed by the post-commit hook.
 
 ## How to run and test
