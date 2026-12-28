@@ -274,7 +274,6 @@ function PendingRow({
   }, [entry.requestedRole]);
 
   const waitingCoach = !entry.coachApproved && viewerIsCoach;
-  const waitingParent = entry.canApproveAsParent && !entry.alreadyApprovedByMe;
 
   return (
     <li className="app-panel p-3.5">
@@ -369,8 +368,6 @@ function PendingRow({
               ) : null}
             </div>
           ) : null}
-
-          {entry.canApproveAsParent && !entry.alreadyApprovedByMe && !waitingParent ? null : null}
         </div>
       </div>
     </li>
