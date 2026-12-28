@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, Instrument_Serif, Nunito } from "next/font/google";
 import "./globals.css";
 import { OfflineBanner } from "@/components/OfflineBanner";
+import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";
 import { ViewportSync } from "@/components/ViewportSync";
 import { site } from "@/lib/site";
 
@@ -40,6 +41,15 @@ export const metadata: Metadata = {
   description:
     "One profile for your stats, film, and goals. Matched with teams, recruiters, and trainers by AI.",
   applicationName: site.name,
+  // iPhone home-screen app: full screen, Scout label, cream status bar.
+  appleWebApp: {
+    capable: true,
+    title: site.name,
+    statusBarStyle: "default",
+  },
+  icons: {
+    apple: "/icons/apple-touch-icon.png",
+  },
 };
 
 export const viewport: Viewport = {
@@ -66,6 +76,7 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body>
+        <ServiceWorkerRegister />
         <ViewportSync />
         <OfflineBanner />
         <a href="#main" className="skip-link">

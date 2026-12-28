@@ -11,6 +11,17 @@ const nextConfig = {
   serverExternalPackages: ["better-sqlite3"],
   // Hide the floating Next.js "N" dev badge. It never shows in production.
   devIndicators: false,
+  async headers() {
+    return [
+      {
+        // Browsers should check for a new service worker on every visit.
+        source: "/sw.js",
+        headers: [
+          { key: "Cache-Control", value: "no-cache, no-store, must-revalidate" },
+        ],
+      },
+    ];
+  },
 };
 
 export default nextConfig;
