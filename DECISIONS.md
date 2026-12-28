@@ -2,6 +2,12 @@
 
 Newest first. Each entry: date, decision, why.
 
+## 2026-12-28
+
+- **GitHub repo is private.** `Nemovsj/scout` created as a private repo so the internal safety notes and open gaps are not public. Can be made public later from GitHub settings; ask the owner first. Local database, `.env.local`, `.vercel/`, test auth state and generated test output stay out of git.
+- **Auto-commit every change.** A macOS LaunchAgent (`com.scout.autocommit`) runs `scripts/autocommit.mjs`: polls `git status` every 2s, waits for 4s of no further edits, then `git add -A` and commits as `Auto-commit: <date time>`. A versioned `post-commit` hook (`core.hooksPath = scripts/git-hooks`) pushes every commit to `origin/main`; a failed push is logged and retried on the next commit. It skips while git is busy (merge/rebase/index lock). Tested by creating and deleting a temp file: both changes were committed and pushed automatically.
+- **Post-commit hook pushes, not the watcher.** One place pushes, so manual commits also reach GitHub. Push failures never block a commit.
+
 ## 2026-12-27
 
 - **Git repo started.** `git init` on `main`, first commit covers the app; a second commit removes the 10 unused mock components. `.gitignore` now also excludes `tests/.auth/`, `test-results/`, `tests/reports/` and `tests/screenshots/` (generated audit/test output). `.env.example` is force-added because `.env*` ignores it and it has no secrets.

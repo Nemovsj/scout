@@ -23,6 +23,7 @@ Read this file, `HANDOFF.md` and `DECISIONS.md` first. Then check `git status` a
 - No external service or keys are needed. `.env.example` is only a template.
 - Playwright for mobile tests and layout audit.
 - Deployed on Vercel as `nemovsj-2883/scout`: https://scout-virid-nine.vercel.app
+- GitHub: https://github.com/Nemovsj/scout (private, branch `main`). Every commit is pushed by the post-commit hook.
 
 ## How to run and test
 
@@ -39,7 +40,8 @@ npm run build
 - Reports go to `tests/reports/`, screenshots to `tests/screenshots/<label>/<browser>/`.
 - Deploy: `vercel deploy --prod --yes` (CLI at `~/.npm-global/bin/vercel`, account `nemovsj-2883`).
 - `scripts/seed-shorts.mjs` seeds Explore clips. `supabase/` is old and unused.
-- Do not commit `data/*.db*`, `.env*.local`, `.vercel`, `tests/.auth/` or `test-results/`.
+- Auto-commit: the LaunchAgent `com.scout.autocommit` runs `scripts/autocommit.mjs`, which commits any change within about 10 seconds and pushes it. Log: `.git/autocommit.log`. Stop: `launchctl bootout gui/$(id -u)/com.scout.autocommit`. Start: `launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.scout.autocommit.plist`.
+- Do not commit `data/*.db*`, `.env*.local`, `.vercel`, `tests/.auth/`, `test-results/`, `tests/reports/` or `tests/screenshots/`. They are in `.gitignore`.
 
 ## Design rules
 
@@ -75,5 +77,6 @@ npm run build
 
 - **Start of session:** read `AGENTS.md`, `HANDOFF.md` and `DECISIONS.md`. Check `git status` and recent commits. Tell the owner where we are before changing anything.
 - **End of session or on "hand off":** update `HANDOFF.md` and `DECISIONS.md` with what changed, what was tested and what is next.
+- **Commit each finished change:** make a commit with a clear message and push it. The auto-commit watcher also commits and pushes edits by itself within a few seconds, so commit sensible checkpoints as you go.
 - If the notes and the code disagree, trust the code and fix the notes.
 - Never put passwords, API keys or real user data in these files.
