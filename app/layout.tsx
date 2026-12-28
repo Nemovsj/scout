@@ -50,6 +50,11 @@ export const metadata: Metadata = {
   icons: {
     apple: "/icons/apple-touch-icon.png",
   },
+  // iPhone Safari only opens a home-screen app full screen when this exact
+  // meta tag is present. Next's appleWebApp emits the generic mobile one.
+  other: {
+    "apple-mobile-web-app-capable": "yes",
+  },
 };
 
 export const viewport: Viewport = {
