@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
-import webpush from "web-push";
+// web-push v4 is an ES module with named exports only (no default export).
+import * as webpush from "web-push";
 import { getDb } from "@/lib/db";
 
 /**
