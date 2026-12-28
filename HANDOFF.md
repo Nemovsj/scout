@@ -31,7 +31,7 @@ _Last updated: 2026-12-28_
 
 ## Task in progress
 
-- None paused. Mobile verification is finished. Next work is the child-safety list below.
+- None paused. The team messaging test version is built and verified locally (2026-12-28), awaiting owner review and manual testing with `npm run seed:team`. Not deployed. Next work is the owner's feedback, real-device push checks, and the list below.
 
 ## Mobile e2e pass/fail (390×844, 2026-12-27)
 
