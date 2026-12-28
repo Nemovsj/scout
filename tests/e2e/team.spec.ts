@@ -46,7 +46,7 @@ async function expectStatus(response: APIResponse, status: number) {
   const text = await response.text();
   expect(
     response.status(),
-    `${response.request().method()} ${response.url()} answered ${response.status()} instead of ${status}: ${text}`,
+    `${response.url()} answered ${response.status()} instead of ${status}: ${text}`,
   ).toBe(status);
   if (!text) return {} as Record<string, any>;
   try {
