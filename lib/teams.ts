@@ -810,6 +810,9 @@ export async function postMessage(teamId: string, userId: string, input: unknown
   const channel = body.channel;
   if (!isTeamChannel(channel)) throw new TeamError("Unknown channel.", 400);
 
+  if (typeof body.body === "string" && body.body.trim().length > 2000) {
+    throw new TeamError("Messages can be up to 2,000 characters.", 400);
+  }
   const text = cleanText(body.body, 2000);
   if (!text) throw new TeamError("Write a message first.", 400);
 
