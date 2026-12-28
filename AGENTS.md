@@ -36,7 +36,9 @@ npm run build
 ```
 
 - Seed test users and data (needs the dev server): `node tests/e2e/setup-users.mjs`
-- Mobile e2e tests: `npx playwright test --project=chrome-390` (or `webkit-390`).
+- Seed the fake demo team for trying team messaging (needs the dev server): `npm run seed:team`. It prints the demo logins (password `ScoutTeam123!`, `@scout.test` emails), the team link, a fresh 7-day invite code and the admin link. Safe to run again. Demo team: "Harbor Wolves (Demo)".
+- Mobile e2e tests: `npx playwright test --project=chrome-390` (or `webkit-390`). Team messaging permission tests are in `tests/e2e/team.spec.ts` and run with the same command or on their own (`npx playwright test tests/e2e/team.spec.ts`). Full suite: 46 tests (10 phone + 13 team, each in Chrome and WebKit).
+- Web push test: push needs a production build (`npm run build && npx next start -p 3001`), a real browser with push enabled (not a private/incognito window) and VAPID keys in `.env.local`. Dev builds do not register the service worker, so the opt-in button explains that push is unavailable. On a phone, push needs HTTPS (or localhost) and on iPhone iOS 16.4+ with the app added to the Home Screen.
 - Layout audit, 19 screens: `node tests/e2e/audit.mjs after chromium` (or `before`; set `VP_FILTER=390p,768p` to pick viewports).
 - Reports go to `tests/reports/`, screenshots to `tests/screenshots/<label>/<browser>/`.
 - Deploy: `vercel deploy --prod --yes` (CLI at `~/.npm-global/bin/vercel`, account `nemovsj-2883`).
@@ -52,7 +54,7 @@ npm run build
 - Keep the existing classes (`app-card`, `app-btn-quiet`, `app-ink`, `app-faint`, `app-rule`, `app-sticky-actions`) and components.
 - Fonts: Instrument Serif fallback for display (Apoc Revelations is licensed and not bundled), Helvetica for UI/body, Geist via `next/font`.
 - Desktop layout must stay unchanged. Mobile rules are in the unlayered block at the end of `app/globals.css` and apply below `lg` (1024px).
-- Phone rules: bottom bar below 768px (Home, Explore, New post, Messages, Profile); no sideways scroll; full-screen dialogs, forms and clip viewer; tap targets ≥ 44px; inputs ≥ 16px; respect notches and the home indicator; use dynamic viewport height; the keyboard must not cover the message box or save button.
+- Phone rules: bottom bar below 768px (Home, Explore, Teams, New post, Messages, Profile); no sideways scroll; full-screen dialogs, forms and clip viewer; tap targets ≥ 44px; inputs ≥ 16px; respect notches and the home indicator; use dynamic viewport height; the keyboard must not cover the message box or save button.
 - Copy is plain English. No hype.
 
 ## Safety rules (child safety comes first)
