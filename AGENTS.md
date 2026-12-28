@@ -41,6 +41,7 @@ npm run build
 - Deploy: `vercel deploy --prod --yes` (CLI at `~/.npm-global/bin/vercel`, account `nemovsj-2883`).
 - `scripts/seed-shorts.mjs` seeds Explore clips. `supabase/` is old and unused.
 - Auto-commit: the LaunchAgent `com.scout.autocommit` runs `scripts/autocommit.mjs`, which commits any change within about 10 seconds and pushes it. Log: `.git/autocommit.log`. Stop: `launchctl bootout gui/$(id -u)/com.scout.autocommit`. Start: `launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.scout.autocommit.plist`.
+- PWA: manifest in `app/manifest.ts` (`/manifest.webmanifest`), service worker in `public/sw.js`, offline page in `public/offline.html`, icons in `public/icons/` (regenerate with `node scripts/generate-pwa-icons.mjs`). The worker registers only in production builds (`components/ServiceWorkerRegister.tsx`), because dev chunk names are not hashed. Test it with `npm run build && npm run start` on http://localhost:3000, or on any HTTPS URL. Plain HTTP on a LAN IP cannot register a worker or show an install prompt (iPhone Safari can still Add to Home Screen).
 - Do not commit `data/*.db*`, `.env*.local`, `.vercel`, `tests/.auth/`, `test-results/`, `tests/reports/` or `tests/screenshots/`. They are in `.gitignore`.
 
 ## Design rules
@@ -63,6 +64,7 @@ npm run build
 - Minors' content reaches only approved connections. The feed, stories rail and Explore clips hide under-18 posts, stories and clips from everyone except the author and mutual follows. Clip likes, saves, comments and shares use the same check (`listFeed`, `listStories` in `lib/social.ts`; `listShorts`, `visibleShort` in `lib/shorts.ts`). Missing age counts as a minor.
 - Blocks end conversations and hide contact. Reports are stored for human review and never auto-punish. Do not add automatic bans without the owner's approval.
 - Never put passwords, API keys, tokens or real user data in docs, tests or commits. Test accounts use `@example.com` and a fake password.
+- Service worker rule: never cache API responses, page HTML or anything behind a login. Only the static offline page, icons and content-hashed `/_next/static/` files may be cached, so a shared device never keeps the last user's pages and a deploy is never hidden by stale data. Bump `VERSION` in `public/sw.js` when the precache list changes.
 - When a rule is unclear, pick the stricter reading.
 
 ## How the owner likes to work
