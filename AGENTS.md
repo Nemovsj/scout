@@ -23,7 +23,7 @@ Read this file, `HANDOFF.md` and `DECISIONS.md` first. Then check `git status` a
 - No external service or keys are needed. `.env.example` is only a template.
 - Playwright for mobile tests and layout audit.
 - Deployed on Vercel as `nemovsj-2883/scout`: https://scout-virid-nine.vercel.app
-- GitHub: https://github.com/Nemovsj/scout (private, branch `main`). Every commit is pushed by the post-commit hook.
+- GitHub: https://github.com/Nemovsj/scout (public, branch `main`). Every commit is pushed by the post-commit hook.
 
 ## How to run and test
 
