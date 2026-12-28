@@ -6,6 +6,7 @@ import {
   Plus,
   Settings,
   UserRound,
+  Users,
 } from "lucide-react";
 import { Avatar } from "@/components/Avatar";
 import { Logo } from "@/components/Logo";
@@ -14,6 +15,7 @@ import type { Person } from "@/lib/people";
 export type ShellSection =
   | "home"
   | "discover"
+  | "teams"
   | "messages"
   | "profile"
   | "settings";
@@ -21,6 +23,7 @@ export type ShellSection =
 export const NAV_ITEMS = [
   { href: "/dashboard", label: "Home", key: "home", icon: Home },
   { href: "/discover", label: "Explore", key: "discover", icon: Compass },
+  { href: "/teams", label: "Teams", key: "teams", icon: Users },
   { href: "/messages", label: "Messages", key: "messages", icon: MessageCircle },
   { href: "/profile", label: "Profile", key: "profile", icon: UserRound },
 ] as const;
@@ -35,6 +38,7 @@ const SETTINGS_ITEM = {
 const MOBILE_ITEMS = [
   { href: "/dashboard", label: "Home", key: "home", icon: Home },
   { href: "/discover", label: "Explore", key: "discover", icon: Compass },
+  { href: "/teams", label: "Teams", key: "teams", icon: Users },
   { href: "/dashboard#composer", label: "New post", key: "new", icon: Plus },
   { href: "/messages", label: "Messages", key: "messages", icon: MessageCircle },
   { href: "/profile", label: "Profile", key: "profile", icon: UserRound },
@@ -128,7 +132,7 @@ export function NavRail({
 }
 
 /**
- * Bottom navigation for phones and tablets: Home, Explore, New post,
+ * Bottom navigation for phones and tablets: Home, Explore, Teams, New post,
  * Messages, Profile. Settings sits on the Profile page. Desktop keeps the
  * rail unchanged.
  */

@@ -2022,7 +2022,7 @@ html.dark body:has(.pn) {
 
 .app-bottom-nav-list {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   align-items: stretch;
   margin: 0;
   padding: 0;
