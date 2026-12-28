@@ -146,7 +146,6 @@ export function AdminReports({ initial }: { initial: TeamReportView[] }) {
                 {report.targetName
                   ? `${report.targetName} (${report.targetEmail ?? "no email"})`
                   : "unknown member"}
-                {report.targetKind === "error" ? "" : ""}
               </p>
 
               {report.targetKind === "message" ? (

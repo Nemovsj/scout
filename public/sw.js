@@ -12,7 +12,7 @@
  *    shared phone never shows the last user's pages offline and a new deploy
  *    is never hidden behind a stale copy.
  */
-const VERSION = "scout-pwa-v1";
+const VERSION = "scout-pwa-v2";
 const OFFLINE_URL = "/offline.html";
 const PRECACHE = [
   OFFLINE_URL,
@@ -78,4 +78,60 @@ self.addEventListener("fetch", (event) => {
       }),
     );
   }
+});
+
+/*
+ * Team push notifications. The server sends a small JSON payload:
+ * { title, body, url, tag }. Nothing is cached here; a tap opens (or focuses)
+ * the team page in a normal window so the user sees the live, login-gated app.
+ */
+self.addEventListener("push", (event) => {
+  let data = {};
+  try {
+    data = event.data ? event.data.json() : {};
+  } catch (error) {
+    data = { title: "Scout", body: event.data ? event.data.text() : "" };
+  }
+
+  const title = typeof data.title === "string" && data.title ? data.title : "Scout";
+  const options = {
+    body: typeof data.body === "string" ? data.body : "",
+    icon: "/icons/icon-192.png",
+    badge: "/icons/icon-192.png",
+    data: {
+      url:
+        typeof data.url === "string" && data.url.startsWith("/") ? data.url : "/teams",
+    },
+  };
+  if (typeof data.tag === "string" && data.tag) {
+    options.tag = data.tag;
+    options.renotify = true;
+  }
+
+  event.waitUntil(self.registration.showNotification(title, options));
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const data = event.notification.data || {};
+  const path = typeof data.url === "string" && data.url.startsWith("/") ? data.url : "/teams";
+  const targetUrl = new URL(path, self.location.origin).href;
+
+  event.waitUntil(
+    self.clients
+      .matchAll({ type: "window", includeUncontrolled: true })
+      .then((clients) => {
+        for (const client of clients) {
+          const url = new URL(client.url);
+          if (url.origin !== self.location.origin) continue;
+          if ("focus" in client) {
+            if (url.href !== targetUrl && "navigate" in client) {
+              client.navigate(targetUrl).catch(() => {});
+            }
+            return client.focus();
+          }
+        }
+        return self.clients.openWindow(targetUrl);
+      }),
+  );
 });
