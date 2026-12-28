@@ -58,7 +58,7 @@ _Last updated: 2026-12-28_
    - Add rate limits on signup, login, posts, comments and messages.
    - Video metadata: photos are stripped in `lib/image.ts` (including WebKit's EXIF block); video metadata is not checked yet.
 2. **Make the live demo usable:**
-   - Redeploy so today's fixes reach https://scout-virid-nine.vercel.app (ask the owner first).
+   - Redeploy so today's fixes and the PWA reach https://scout-virid-nine.vercel.app (ask the owner first). Then install it once on a real iPhone and Android phone and test offline mode.
    - Move from `/tmp` SQLite to a hosted database (e.g. Turso or Postgres). Data resets and is not shared across Vercel instances now.
    - Move media off data URLs in the database to object storage. Vercel caps request bodies at 4.5 MB, so large videos fail in the deployed demo.
 3. **Core product gaps:**
@@ -80,8 +80,12 @@ _Last updated: 2026-12-28_
 - At 768–1023px wide (landscape phones, tablet portrait): inputs are 13–15px and the landing page has 19 controls under 44px. Portrait phones are clean.
 - Vercel demo: database is in `/tmp`, so accounts and posts can vanish and differ between requests. Uploads over about 4.5 MB fail. It has not been redeployed with today's fixes.
 - `next.config.mjs` needs `scripts/patch-next-font.mjs` on install. A plain `npm install` without it breaks the build on Next 15.5.29.
+- PWA: not tested on a real phone or on HTTPS yet. On plain HTTP (the LAN URL) Android Chrome only adds a shortcut and no service worker runs; iPhone Safari can still Add to Home Screen (standalone look, no offline page). No push notifications yet.
+- PWA: the live demo does not have the PWA until it is redeployed.
 
 ## Open questions
+
+- PWA push notifications: add them or not? Needs VAPID keys, a push-subscription table and API, and a policy for notifying minors (with the child-safety rules).
 
 - Where should the hosted database live (Turso, Supabase Postgres, Neon)?
 - Where should uploaded media live (Vercel Blob, S3, Cloudflare R2)?
