@@ -1917,6 +1917,6 @@ test.describe("team messaging permissions", () => {
     await expect(waitingPage.getByText(teamName).first()).toBeVisible();
     await waitingBrowser.close();
 
-    await Promise.all([coach.ctx.dispose(), waiting.ctx.dispose()]);
+    await Promise.all([coach.ctx.dispose(), phoneParent.ctx.dispose(), waiting.ctx.dispose()]);
   });
 });
