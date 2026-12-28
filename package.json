@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
+    "seed:team": "node scripts/seed-team-demo.mjs",
     "postinstall": "node scripts/patch-next-font.mjs"
   },
   "dependencies": {

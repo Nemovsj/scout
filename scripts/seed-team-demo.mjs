@@ -203,20 +203,6 @@ async function main() {
             200,
           );
         }
-        // Make sure demo athletes still have an active parent link.
-        if (entry.teamRole === "athlete" && entry.parent) {
-          const refreshed = await api(contexts.hannah, "GET", `/api/teams/${teamId}`, undefined, 200);
-          const row = refreshed.body.pending.find((member) => member.userId === account.id);
-          if (row) {
-            await api(
-              contexts[entry.parent],
-              "POST",
-              `/api/teams/${teamId}/members/${row.id}/parent-approval`,
-              { approve: true },
-              200,
-            );
-          }
-        }
         continue;
       }
 
