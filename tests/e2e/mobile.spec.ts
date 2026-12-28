@@ -293,10 +293,22 @@ test.describe("phone flows", () => {
     expect(barBox!.y + barBox!.height).toBeLessThanOrEqual(
       page.viewportSize()!.height,
     );
+    // Saving also calls router.refresh() to update the header. Wait for that
+    // request to finish before leaving: otherwise WebKit cancels the new page
+    // load when the refresh syncs the URL back to /profile/edit.
+    const refresh = page
+      .waitForResponse(
+        (res) =>
+          res.url().includes("/profile/edit") &&
+          res.request().headers()["rsc"] === "1",
+        { timeout: 10_000 },
+      )
+      .catch(() => null);
     await saveBar.getByRole("button", { name: "Save changes" }).click();
     await expect(saveBar.getByText("Saved", { exact: true })).toBeVisible({
       timeout: 15_000,
     });
+    await refresh;
 
     await page.goto("/profile");
     await expect(page.getByText(bio)).toBeVisible();
