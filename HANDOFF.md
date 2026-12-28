@@ -98,13 +98,17 @@ _Last updated: 2026-12-28_
 - At 768–1023px wide (landscape phones, tablet portrait): inputs are 13–15px and the landing page has 19 controls under 44px. Portrait phones are clean.
 - Vercel demo: database is in `/tmp`, so accounts and posts can vanish and differ between requests. Uploads over about 4.5 MB fail. It has not been redeployed with today's fixes.
 - `next.config.mjs` needs `scripts/patch-next-font.mjs` on install. A plain `npm install` without it breaks the build on Next 15.5.29.
-- PWA: not tested on a real phone or on HTTPS yet. On plain HTTP (the LAN URL) Android Chrome only adds a shortcut and no service worker runs; iPhone Safari can still Add to Home Screen (standalone look, no offline page). No push notifications yet.
-- PWA: the live demo does not have the PWA until it is redeployed.
+- PWA: not tested on a real phone or on HTTPS yet. On plain HTTP (the LAN URL) Android Chrome only adds a shortcut and no service worker runs; iPhone Safari can still Add to Home Screen (standalone look, no offline page). Team push notifications are implemented in service worker v2 (`scout-pwa-v2`) and were verified on localhost in Chrome only (see the team messaging section above).
+- PWA and team messaging: the live demo does not have them until it is redeployed (needs the owner's OK; set VAPID keys + `SCOUT_ADMIN_EMAILS` on Vercel too).
+- Team messaging: dev builds don't register the service worker, so push opt-in is disabled with an explanation on `npm run dev`; that is by design. Real push needs `npm run build && npx next start`, localhost or HTTPS, and a non-incognito browser. WebKit/Safari desktop has no Push API. Push alerts are best effort; failures never block saving.
+- Team messaging: alerts in the UI don't update live while a page stays open (refresh or new navigation shows new ones). Notification tap focus/navigate logic is not covered by an automated test. Athlete posting hours depend on the device time zone captured at join (can be changed by changing the system zone before joining); the server enforces 8am–8pm in that stored zone.
 
 ## Open questions
 
-- PWA push notifications: add them or not? Needs VAPID keys, a push-subscription table and API, and a policy for notifying minors (with the child-safety rules).
-
+- Team messaging: keep the older personal DMs (`/messages`) switched on while team messaging is tested, or turn them off? (Team messaging has no DMs either way.)
+- Team messaging: what policy should apply to push alerts for athletes under 18, and should alert content stay generic on the lock screen?
+- Team messaging: should real teams be created only by staff, and should a parent's link to an athlete require more than matching email?
+- Team messaging: is a "parent approves athlete" step enough, or should both parents/guardians be supported?
 - Where should the hosted database live (Turso, Supabase Postgres, Neon)?
 - Where should uploaded media live (Vercel Blob, S3, Cloudflare R2)?
 - What age-verification method is acceptable for 13–17 users, and what does legal review require?
