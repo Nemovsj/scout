@@ -320,6 +320,163 @@ function migrate(database: Database.Database) {
     );
 
     create index if not exists post_tags_user_idx on post_tags (user_id);
+
+    /*
+     * Team messaging (test version). Kept in its own tables so the personal
+     * social layer above is untouched, and so team-only rules (roles, parent
+     * approval, athlete posting hours, reports) are enforced from one place:
+     * lib/teams.ts. All timestamps are ISO strings written by that module.
+     */
+    create table if not exists teams (
+      id text primary key,
+      name text not null,
+      sport text not null default '',
+      created_by text not null references users (id) on delete cascade,
+      created_at text not null
+    );
+
+    create table if not exists team_invites (
+      id text primary key,
+      team_id text not null references teams (id) on delete cascade,
+      code text not null unique,
+      created_by text not null references users (id) on delete cascade,
+      expires_at text not null,
+      revoked_at text,
+      created_at text not null
+    );
+
+    create index if not exists team_invites_team_idx on team_invites (team_id);
+
+    create table if not exists team_members (
+      id text primary key,
+      team_id text not null references teams (id) on delete cascade,
+      user_id text not null references users (id) on delete cascade,
+      role text not null
+        check (role in ('head_coach', 'assistant_coach', 'parent', 'athlete')),
+      status text not null default 'pending'
+        check (status in ('pending', 'approved', 'removed')),
+      parent_email text,
+      parent_user_id text references users (id) on delete set null,
+      parent_approved_at text,
+      time_zone text not null default 'UTC',
+      approved_by text references users (id) on delete set null,
+      approved_at text,
+      removed_by text references users (id) on delete set null,
+      removed_at text,
+      created_at text not null,
+      unique (team_id, user_id)
+    );
+
+    create index if not exists team_members_user_idx on team_members (user_id);
+
+    create table if not exists team_messages (
+      id text primary key,
+      team_id text not null references teams (id) on delete cascade,
+      channel text not null check (channel in ('chat', 'announcements')),
+      author_id text not null references users (id) on delete cascade,
+      body text not null,
+      created_at text not null,
+      removed_at text,
+      removed_by text references users (id) on delete set null
+    );
+
+    create index if not exists team_messages_team_idx
+      on team_messages (team_id, channel, created_at);
+
+    create table if not exists team_events (
+      id text primary key,
+      team_id text not null references teams (id) on delete cascade,
+      title text not null,
+      kind text not null check (kind in ('practice', 'game', 'meeting')),
+      event_date text not null,
+      start_time text not null,
+      time_zone text not null,
+      location text not null,
+      notes text not null default '',
+      status text not null default 'active' check (status in ('active', 'cancelled')),
+      created_by text not null references users (id) on delete cascade,
+      created_at text not null,
+      updated_at text not null,
+      cancelled_at text,
+      cancelled_by text references users (id) on delete set null
+    );
+
+    create index if not exists team_events_team_idx
+      on team_events (team_id, event_date, start_time);
+
+    /* Block hides messages both ways inside one team. Mute only silences alerts. */
+    create table if not exists team_blocks (
+      team_id text not null references teams (id) on delete cascade,
+      blocker_id text not null references users (id) on delete cascade,
+      blocked_id text not null references users (id) on delete cascade,
+      created_at text not null,
+      primary key (team_id, blocker_id, blocked_id)
+    );
+
+    create table if not exists team_mutes (
+      team_id text not null references teams (id) on delete cascade,
+      user_id text not null references users (id) on delete cascade,
+      muted_user_id text not null references users (id) on delete cascade,
+      created_at text not null,
+      primary key (team_id, user_id, muted_user_id)
+    );
+
+    create table if not exists team_reports (
+      id text primary key,
+      team_id text not null references teams (id) on delete cascade,
+      reporter_id text not null references users (id) on delete cascade,
+      target_user_id text references users (id) on delete set null,
+      target_kind text not null check (target_kind in ('message', 'member')),
+      target_id text not null,
+      reason text not null check (
+        reason in (
+          'harassment',
+          'sexual',
+          'spam',
+          'minor_safety',
+          'impersonation',
+          'other'
+        )
+      ),
+      note text,
+      status text not null default 'open'
+        check (status in ('open', 'resolved', 'dismissed')),
+      created_at text not null,
+      resolved_at text,
+      resolved_by text references users (id) on delete set null
+    );
+
+    create index if not exists team_reports_status_idx
+      on team_reports (status, created_at);
+
+    create table if not exists team_notifications (
+      id text primary key,
+      user_id text not null references users (id) on delete cascade,
+      team_id text not null references teams (id) on delete cascade,
+      type text not null
+        check (type in ('announcement', 'event_created', 'event_changed', 'event_cancelled')),
+      actor_id text references users (id) on delete set null,
+      entity_id text,
+      title text not null,
+      body text not null,
+      read_at text,
+      created_at text not null
+    );
+
+    create index if not exists team_notifications_user_idx
+      on team_notifications (user_id, team_id, created_at);
+
+    create table if not exists push_subscriptions (
+      id text primary key,
+      user_id text not null references users (id) on delete cascade,
+      endpoint text not null unique,
+      p256dh text not null,
+      auth text not null,
+      created_at text not null
+    );
+
+    create index if not exists push_subscriptions_user_idx
+      on push_subscriptions (user_id);
   `);
 
   // Older databases predate profile names; add the column in place.
