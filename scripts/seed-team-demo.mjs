@@ -209,7 +209,7 @@ async function main() {
       let memberId;
       if (pending) {
         memberId = pending.id;
-        if (!pending.coachApproved) {
+        if (!pending.coachApproved && !entry.leavePending) {
           await api(
             contexts.hannah,
             "POST",
